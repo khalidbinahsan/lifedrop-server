@@ -1,0 +1,25 @@
+{
+  "name": "lifedrop-server",
+  "version": "1.0.0",
+  "description": "REST API for Lifedrop blood donation platform",
+  "main": "src/index.js",
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "start": "node src/index.js"
+  },
+  "author": "",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.22.0",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "jose": "^6.3.1",
+    "mongodb": "^7.10.1",
+    "stripe": "^23.3.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
