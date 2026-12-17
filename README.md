@@ -14,7 +14,7 @@ REST API for Lifedrop, built with Express and MongoDB in a modular structure. Us
 - Public donor search and the public list of pending requests.
 - Stripe PaymentIntents. Each payment is confirmed with Stripe before the fund is saved.
 - Dashboard statistics with daily, weekly and monthly request counts.
-- AI chatbot (`POST /api/chat`) using the Claude API, with a built-in offline knowledge base as a fallback.
+- AI chatbot (`POST /api/chat`) using Groq, with a built-in offline knowledge base as a fallback.
 
 ## Structure
 
@@ -48,7 +48,7 @@ src/
 
 ## npm packages
 
-`express`, `cors`, `dotenv`, `mongodb`, `jose`, `stripe`, `@anthropic-ai/sdk`
+`express`, `cors`, `dotenv`, `mongodb`, `jose`, `stripe`, `groq-sdk`
 
 ## Run locally
 
@@ -58,4 +58,4 @@ npm install
 npm run dev
 ```
 
-`CLIENT_URL` must point to the client, because the API reads the signing keys from `CLIENT_URL/api/auth/jwks`. `ANTHROPIC_API_KEY` is optional.
+`CLIENT_URL` must point to the client, because the API reads the signing keys from `CLIENT_URL/api/auth/jwks`. `GROQ_API_KEY` is optional (free at console.groq.com). `GROQ_MODEL` defaults to `openai/gpt-oss-120b`.

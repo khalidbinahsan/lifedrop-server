@@ -21,6 +21,6 @@ export const env = {
   // Where Better Auth (inside the Next.js app) publishes its public keys.
   jwksUrl: process.env.JWKS_URL || `${clientOrigins[0]}/api/auth/jwks`,
   stripeSecretKey: process.env.STRIPE_SECRET_KEY,
-  anthropicApiKey: process.env.ANTHROPIC_API_KEY,
-  chatModel: process.env.CHAT_MODEL || "claude-opus-5-5",
+  groqApiKey: process.env.GROQ_API_KEY,
+  chatModel: process.env.GROQ_MODEL || "openai/gpt-oss-120b",
 };

@@ -1,18 +1,18 @@
-import Anthropic from "@anthropic-ai/sdk";
+import Groq from "groq-sdk";
 import { env } from "../../config/env.js";
 import { HttpError } from "../../utils/http.js";
 import { offlineAnswer } from "./knowledge.js";
 
 const SYSTEM_PROMPT = `You are "Drop", the assistant on Lifedrop, a blood donation platform for Bangladesh.
 Answer questions about blood donation: donor eligibility, preparation, the donation process, aftercare, blood groups and compatibility, and how to use Lifedrop (register, search donors by blood group/district/upazila, browse and create donation requests, give funds).
-Write short, friendly answers in plain language: two to five sentences, or a short list when steps help. Answer in the language the user writes in.
+Write short, friendly answers in plain language: two to five sentences, or a short list when steps help. Reply in English. Only if the user writes in Bangla (Bengali script), reply in Bangla.
 You give general information only. When a question is about the user's own health, medicines, or a medical condition, say that they should ask a doctor or their local blood centre.
 In an emergency, tell the user to contact the nearest hospital or call 999.
 If a question is unrelated to blood donation or health, politely steer back to blood donation.`;
 
 let client;
 function getClient() {
-  client ??= new Anthropic({ apiKey: env.anthropicApiKey });
+  client ??= new Groq({ apiKey: env.groqApiKey });
   return client;
 }
 
@@ -35,34 +35,25 @@ export async function chat(req, res) {
   const messages = cleanHistory(req.body?.messages);
   const question = messages.at(-1).content;
 
-  if (!env.anthropicApiKey) {
+  if (!env.groqApiKey) {
     return res.json({ reply: offlineAnswer(question), source: "offline" });
   }
 
   try {
-    const response = await getClient().beta.messages.create({
+    const completion = await getClient().chat.completions.create({
       model: env.chatModel,
-      max_tokens: 2000,
-      system: SYSTEM_PROMPT,
-      messages,
-      output_config: { effort: "low" },
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
+      messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages],
+      max_completion_tokens: 1500,
+      reasoning_effort: "low",
+      include_reasoning: false,
+      temperature: 0.4,
     });
-
-    if (response.stop_reason === "refusal") {
-      return res.json({ reply: offlineAnswer(question), source: "offline" });
-    }
-    const reply = response.content
-      .filter((block) => block.type === "text")
-      .map((block) => block.text)
-      .join("\n")
-      .trim();
+    const reply = completion.choices[0]?.message?.content?.trim();
     res.json({ reply: reply || offlineAnswer(question), source: "ai" });
   } catch (err) {
-    if (err instanceof Anthropic.RateLimitError) {
+    if (err instanceof Groq.RateLimitError) {
       console.warn("[chat] rate limited");
-    } else if (err instanceof Anthropic.APIError) {
+    } else if (err instanceof Groq.APIError) {
       console.error("[chat] API error:", err.status, err.message);
     } else {
       console.error("[chat] unexpected error:", err);
