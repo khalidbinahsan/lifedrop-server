@@ -9,7 +9,13 @@ function getClient() {
     const client = new MongoClient(env.mongoUri, {
       serverApi: { version: ServerApiVersion.v1, strict: false, deprecationErrors: true },
     });
-    clientPromise = client.connect();
+    clientPromise = client.connect().catch((err) => {
+      // Forget the failed attempt so the next request tries to connect again.
+      clientPromise = undefined;
+      globalThis.__lifedropMongo = undefined;
+      console.error("[db] connection failed:", err.message);
+      throw err;
+    });
     globalThis.__lifedropMongo = clientPromise;
   }
   return clientPromise;
